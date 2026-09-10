@@ -5,6 +5,27 @@
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
+  "author": "Breno Alvim",
+  "homepage": "https://github.com/obrenoalvim/claude-code-wrapped#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/obrenoalvim/claude-code-wrapped.git"
+  },
+  "bugs": {
+    "url": "https://github.com/obrenoalvim/claude-code-wrapped/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "wrapped",
+    "year-in-review",
+    "developer-tools",
+    "cli-stats",
+    "vite",
+    "typescript",
+    "local-first",
+    "privacy"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
