@@ -1,0 +1,18 @@
+{
+  "name": "claude-code-wrapped",
+  "private": true,
+  "description": "Turn your local Claude Code session history into a shareable, Spotify-Wrapped-style poster. 100% local, nothing uploaded.",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}

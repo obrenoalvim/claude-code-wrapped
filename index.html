@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23161311'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23ff6b47' font-family='monospace'%3E%3E_%3C/text%3E%3C/svg%3E"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Turn your local Claude Code history into a shareable, Spotify-Wrapped-style poster. 100% local, nothing leaves your machine." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700;1,9..144,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Claude Code Wrapped</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <span class="brand">&gt;_ claude-code-wrapped</span>
+        <span class="badge">100% local · nothing uploaded</span>
+      </header>
+
+      <main class="layout">
+        <section class="controls">
+          <h1>Your year with Claude Code,<br />as a poster.</h1>
+          <p class="lede">
+            Scans your local <code>~/.claude/projects</code> session history — sessions, tool calls, streaks, your
+            most active hour — and turns it into a shareable image. Nothing is sent anywhere.
+          </p>
+
+          <div class="orientation-toggle" role="group" aria-label="Poster orientation">
+            <button type="button" class="orient-btn active" data-orientation="portrait">Portrait</button>
+            <button type="button" class="orient-btn" data-orientation="landscape">Landscape</button>
+          </div>
+
+          <button id="downloadBtn" class="download-btn" type="button">Download PNG</button>
+
+          <div id="loading" class="loading">
+            <span class="spinner"></span> scanning local history…
+          </div>
+          <div id="errorMessage" class="error-message" role="alert"></div>
+          <div id="emptyState" class="empty-state">
+            No Claude Code history found on this machine yet. Use Claude Code a bit, then reload this page.
+          </div>
+
+          <dl id="statList" class="stat-list" aria-hidden="true"></dl>
+        </section>
+
+        <section class="canvas-wrap">
+          <canvas id="canvas" aria-label="Claude Code Wrapped poster"></canvas>
+        </section>
+      </main>
+
+      <footer class="footer">
+        Fan-made, unofficial. Not affiliated with or endorsed by Anthropic. Reads only local session files on this
+        machine — see the README for exactly what's parsed.
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
