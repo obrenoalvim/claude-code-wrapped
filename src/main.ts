@@ -3,6 +3,7 @@ import type { WrappedStats } from './types';
 import { renderWrappedPoster, type Orientation } from './services/canvas-renderer';
 import { downloadPoster, showEmptyState, showError, showLoading } from './utils/ui-utils';
 import { compactNumber, formatHour } from './utils/format-utils';
+import { t, getLocale, setLocale, onLocaleChange, type Locale } from './i18n';
 
 let currentStats: WrappedStats | null = null;
 let currentOrientation: Orientation = 'portrait';
@@ -10,19 +11,45 @@ let currentOrientation: Orientation = 'portrait';
 const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 const downloadBtn = document.getElementById('downloadBtn') as HTMLButtonElement;
 const statList = document.getElementById('statList') as HTMLDListElement;
+const heroTitle = document.getElementById('heroTitle') as HTMLHeadingElement;
+const lede = document.getElementById('lede') as HTMLParagraphElement;
+const badgeText = document.getElementById('badgeText') as HTMLSpanElement;
+const portraitBtn = document.getElementById('portraitBtn') as HTMLButtonElement;
+const landscapeBtn = document.getElementById('landscapeBtn') as HTMLButtonElement;
+const loadingText = document.getElementById('loadingText') as HTMLSpanElement;
+const emptyState = document.getElementById('emptyState') as HTMLDivElement;
+const footerText = document.getElementById('footerText') as HTMLElement;
+const langToggle = document.getElementById('langToggle') as HTMLDivElement;
 
 function renderStatList(data: WrappedStats) {
+  const locale = getLocale();
   const entries: Array<[string, string]> = [
-    ['Sessions', compactNumber(data.totalSessions)],
-    ['Messages', compactNumber(data.totalMessages)],
-    ['Tool calls', compactNumber(data.totalToolCalls)],
-    ['Days active', compactNumber(data.daysActive)],
-    ['Longest streak', `${data.longestStreak} days`],
-    ['Peak hour', formatHour(data.mostActiveHour)],
+    [t('statSessions'), compactNumber(data.totalSessions)],
+    [t('statMessages'), compactNumber(data.totalMessages)],
+    [t('statToolCalls'), compactNumber(data.totalToolCalls)],
+    [t('statDaysActive'), compactNumber(data.daysActive)],
+    [t('statLongestStreak'), `${data.longestStreak} ${t('daysSuffix')}`],
+    [t('statPeakHour'), formatHour(data.mostActiveHour, locale)],
   ];
   statList.innerHTML = entries
     .map(([label, value]) => `<div class="stat"><dt>${label}</dt><dd>${value}</dd></div>`)
     .join('');
+}
+
+function applyStaticText() {
+  const locale = getLocale();
+  downloadBtn.textContent = t('downloadBtn');
+  badgeText.textContent = t('badge');
+  heroTitle.innerHTML = `${t('heroTitleLine1')}<br />${t('heroTitleLine2')}`;
+  lede.innerHTML = `${t('ledeBefore')}<code>~/.claude/projects</code>${t('ledeAfter')}`;
+  portraitBtn.textContent = t('portrait');
+  landscapeBtn.textContent = t('landscape');
+  loadingText.textContent = t('loadingText');
+  emptyState.textContent = t('emptyState');
+  footerText.textContent = t('footerDisclaimer');
+  langToggle.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.locale === locale);
+  });
 }
 
 async function waitForFonts() {
@@ -44,6 +71,9 @@ function render() {
 }
 
 async function init() {
+  document.documentElement.lang = getLocale() === 'pt' ? 'pt-BR' : 'en';
+  applyStaticText();
+
   showLoading(true);
   try {
     const res = await fetch('/api/stats');
@@ -61,7 +91,7 @@ async function init() {
     renderStatList(data);
     render();
   } catch (err) {
-    showError(err instanceof Error ? err.message : 'Failed to load local Claude Code history.');
+    showError(err instanceof Error ? err.message : t('loadError'));
   } finally {
     showLoading(false);
   }
@@ -74,6 +104,18 @@ document.querySelectorAll<HTMLButtonElement>('.orient-btn').forEach((btn) => {
     currentOrientation = btn.dataset.orientation as Orientation;
     render();
   });
+});
+
+langToggle.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setLocale(btn.dataset.locale as Locale));
+});
+
+onLocaleChange(() => {
+  applyStaticText();
+  if (currentStats) {
+    if (currentStats.hasData) renderStatList(currentStats);
+    render();
+  }
 });
 
 downloadBtn.addEventListener('click', () => {

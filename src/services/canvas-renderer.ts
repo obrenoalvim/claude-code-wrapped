@@ -2,6 +2,7 @@ import type { WrappedStats } from '../types';
 import { COLOR, FONT, PORTRAIT_SIZE, LANDSCAPE_SIZE, TOOL_ICON_LABEL } from '../config';
 import { compactNumber, formatDateRange, formatHour, shortenToolName, wrapText } from '../utils/format-utils';
 import { hexToRgba } from '../utils/color-utils';
+import { t, getLocale, personaText, weekdayPlural, type Locale } from '../i18n';
 
 export type Orientation = 'portrait' | 'landscape';
 
@@ -12,12 +13,12 @@ interface StatTile {
 
 function buildTiles(data: WrappedStats): StatTile[] {
   return [
-    { label: 'SESSIONS', value: compactNumber(data.totalSessions) },
-    { label: 'MESSAGES', value: compactNumber(data.totalMessages) },
-    { label: 'TOOL CALLS', value: compactNumber(data.totalToolCalls) },
-    { label: 'DAYS ACTIVE', value: compactNumber(data.daysActive) },
-    { label: 'LONGEST STREAK', value: `${data.longestStreak}d` },
-    { label: 'TOKENS GENERATED', value: compactNumber(data.totalTokens) },
+    { label: t('posterStatSessions'), value: compactNumber(data.totalSessions) },
+    { label: t('posterStatMessages'), value: compactNumber(data.totalMessages) },
+    { label: t('posterStatToolCalls'), value: compactNumber(data.totalToolCalls) },
+    { label: t('posterStatDaysActive'), value: compactNumber(data.daysActive) },
+    { label: t('posterStatLongestStreak'), value: `${data.longestStreak}d` },
+    { label: t('posterStatTokens'), value: compactNumber(data.totalTokens) },
   ];
 }
 
@@ -53,7 +54,14 @@ function drawWatermark(ctx: CanvasRenderingContext2D, x: number, y: number, size
   ctx.restore();
 }
 
-function drawHeader(ctx: CanvasRenderingContext2D, data: WrappedStats, x: number, y: number, align: CanvasTextAlign) {
+function drawHeader(
+  ctx: CanvasRenderingContext2D,
+  data: WrappedStats,
+  x: number,
+  y: number,
+  align: CanvasTextAlign,
+  locale: Locale
+) {
   ctx.textAlign = align;
   ctx.textBaseline = 'alphabetic';
   ctx.font = `600 26px ${FONT.MONO}`;
@@ -62,18 +70,28 @@ function drawHeader(ctx: CanvasRenderingContext2D, data: WrappedStats, x: number
 
   ctx.font = `400 22px ${FONT.MONO}`;
   ctx.fillStyle = COLOR.CREAM_DIM;
-  ctx.fillText(formatDateRange(data.firstSessionDate, data.lastSessionDate), x, y + 34);
+  ctx.fillText(formatDateRange(data.firstSessionDate, data.lastSessionDate, locale), x, y + 34);
 }
 
-function drawPersona(ctx: CanvasRenderingContext2D, data: WrappedStats, x: number, y: number, maxWidth: number, size: number) {
+function drawPersona(
+  ctx: CanvasRenderingContext2D,
+  data: WrappedStats,
+  x: number,
+  y: number,
+  maxWidth: number,
+  size: number,
+  locale: Locale
+) {
+  const persona = personaText(data.personaKey, locale);
+
   ctx.textAlign = 'left';
   ctx.font = `500 24px ${FONT.MONO}`;
   ctx.fillStyle = COLOR.CREAM_DIM;
-  ctx.fillText('YOU ARE THE', x, y);
+  ctx.fillText(t('posterYouAreThe'), x, y);
 
   ctx.font = `italic 800 ${size}px ${FONT.DISPLAY}`;
   ctx.fillStyle = COLOR.CREAM;
-  const lines = wrapText(ctx, data.persona.toUpperCase(), maxWidth);
+  const lines = wrapText(ctx, persona.label.toUpperCase(), maxWidth);
   let ly = y + size * 0.95;
   for (const line of lines) {
     ctx.fillText(line, x, ly);
@@ -82,7 +100,7 @@ function drawPersona(ctx: CanvasRenderingContext2D, data: WrappedStats, x: numbe
 
   ctx.font = `italic 400 30px ${FONT.DISPLAY}`;
   ctx.fillStyle = COLOR.CREAM_DIM;
-  ctx.fillText(data.personaLine, x, ly + 8);
+  ctx.fillText(persona.line, x, ly + 8);
 }
 
 function drawTileGrid(
@@ -136,7 +154,7 @@ function drawToolBars(
   ctx.font = `600 22px ${FONT.MONO}`;
   ctx.fillStyle = COLOR.CREAM_DIM;
   ctx.textAlign = 'left';
-  ctx.fillText('TOP TOOLS', x, y - 20);
+  ctx.fillText(t('posterTopTools'), x, y - 20);
 
   tools.forEach((tool, i) => {
     const ty = y + i * rowHeight;
@@ -172,24 +190,32 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function drawFooter(ctx: CanvasRenderingContext2D, data: WrappedStats, x: number, y: number, align: CanvasTextAlign) {
+function drawFooter(
+  ctx: CanvasRenderingContext2D,
+  data: WrappedStats,
+  x: number,
+  y: number,
+  align: CanvasTextAlign,
+  locale: Locale
+) {
   ctx.textAlign = align;
   ctx.font = `500 20px ${FONT.MONO}`;
   ctx.fillStyle = COLOR.CREAM_DIM;
-  const project = data.topProject ? `MOST BUILT IN ${data.topProject.toUpperCase()}` : '';
-  const peak = `PEAK HOUR ${formatHour(data.mostActiveHour)} · ${data.mostActiveWeekday.toUpperCase()}S`;
+  const project = data.topProject ? `${t('posterMostBuiltIn')} ${data.topProject.toUpperCase()}` : '';
+  const peak = `${t('posterPeakHourLabel')} ${formatHour(data.mostActiveHour, locale)} · ${weekdayPlural(data.mostActiveWeekdayIdx, locale)}`;
   ctx.fillText(project ? `${project} · ${peak}` : peak, x, y);
 
   ctx.font = `400 18px ${FONT.MONO}`;
   ctx.fillStyle = COLOR.CREAM_DIM;
   ctx.globalAlpha = 0.6;
-  ctx.fillText('GENERATED LOCALLY · NOT AFFILIATED WITH ANTHROPIC', x, y + 28);
+  ctx.fillText(t('posterFooterDisclaimer'), x, y + 28);
   ctx.globalAlpha = 1;
 }
 
 export function renderWrappedPoster(canvas: HTMLCanvasElement, data: WrappedStats, orientation: Orientation) {
   const ctx = canvas.getContext('2d')!;
   const size = orientation === 'portrait' ? PORTRAIT_SIZE : LANDSCAPE_SIZE;
+  const locale = getLocale();
   canvas.width = size.WIDTH;
   canvas.height = size.HEIGHT;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -201,18 +227,18 @@ export function renderWrappedPoster(canvas: HTMLCanvasElement, data: WrappedStat
 
   if (orientation === 'portrait') {
     drawWatermark(ctx, 880, 260, 420);
-    drawHeader(ctx, data, 90, 130, 'left');
-    drawPersona(ctx, data, 90, 260, 900, 108);
+    drawHeader(ctx, data, 90, 130, 'left', locale);
+    drawPersona(ctx, data, 90, 260, 900, 108, locale);
     drawTileGrid(ctx, tiles, 90, 900, 460, 180, 2);
     drawToolBars(ctx, data, 90, 1560, 900, 62);
-    drawFooter(ctx, data, 90, 1850, 'left');
+    drawFooter(ctx, data, 90, 1850, 'left', locale);
   } else {
     drawWatermark(ctx, 1620, 260, 360);
-    drawHeader(ctx, data, 90, 120, 'left');
-    drawPersona(ctx, data, 90, 250, 820, 90);
+    drawHeader(ctx, data, 90, 120, 'left', locale);
+    drawPersona(ctx, data, 90, 250, 820, 90, locale);
     drawTileGrid(ctx, tiles, 90, 760, 420, 170, 3);
     drawToolBars(ctx, data, 1120, 340, 720, 62);
-    drawFooter(ctx, data, 90, 990, 'left');
+    drawFooter(ctx, data, 90, 990, 'left', locale);
   }
 
   drawGrain(ctx, size.WIDTH, size.HEIGHT);

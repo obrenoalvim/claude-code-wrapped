@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import type { WrappedStats } from '../types.ts';
+import type { PersonaKey } from '../i18n/strings.ts';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -194,7 +195,7 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count);
 
-  const { persona, personaLine } = derivePersona({
+  const personaKey = derivePersonaKey({
     toolBreakdown,
     mostActiveHour,
     totalSessions: sessionIds.size,
@@ -212,6 +213,7 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
     daysActive: activeDates.size,
     longestStreak,
     mostActiveWeekday: WEEKDAYS[mostActiveWeekdayIdx] ?? 'Monday',
+    mostActiveWeekdayIdx,
     mostActiveHour,
     firstSessionDate: firstTs ? new Date(firstTs).toISOString() : null,
     lastSessionDate: lastTs ? new Date(lastTs).toISOString() : null,
@@ -219,40 +221,27 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
     topProjectSessions,
     totalTokens,
     modelBreakdown,
-    persona,
-    personaLine,
+    personaKey,
   };
 }
 
-function derivePersona(input: {
+function derivePersonaKey(input: {
   toolBreakdown: Array<{ name: string; count: number }>;
   mostActiveHour: number;
   totalSessions: number;
   totalToolCalls: number;
   daysActive: number;
-}): { persona: string; personaLine: string } {
+}): PersonaKey {
   const topTool = input.toolBreakdown[0];
   const topToolShare = topTool ? topTool.count / Math.max(input.totalToolCalls, 1) : 0;
 
-  if (input.mostActiveHour >= 0 && input.mostActiveHour <= 4) {
-    return { persona: 'Night Owl', personaLine: 'Your best code happens after midnight.' };
-  }
-  if (topTool?.name === 'Agent' && topToolShare > 0.15) {
-    return { persona: 'Agent Dispatcher', personaLine: 'You delegate. Subagents do the typing.' };
-  }
-  if (topTool?.name === 'Bash' && topToolShare > 0.3) {
-    return { persona: 'Bash Whisperer', personaLine: 'The terminal is your real editor.' };
-  }
-  if (topTool?.name === 'Edit' && topToolShare > 0.3) {
-    return { persona: 'Precision Editor', personaLine: 'Surgical diffs, not full rewrites.' };
-  }
-  if (input.daysActive >= 200) {
-    return { persona: 'Daily Driver', personaLine: 'Claude Code is just part of your day now.' };
-  }
-  if (input.totalSessions >= 500) {
-    return { persona: 'Power User', personaLine: 'Five hundred sessions and counting.' };
-  }
-  return { persona: 'Steady Builder', personaLine: 'Consistent work, one session at a time.' };
+  if (input.mostActiveHour >= 0 && input.mostActiveHour <= 4) return 'NIGHT_OWL';
+  if (topTool?.name === 'Agent' && topToolShare > 0.15) return 'AGENT_DISPATCHER';
+  if (topTool?.name === 'Bash' && topToolShare > 0.3) return 'BASH_WHISPERER';
+  if (topTool?.name === 'Edit' && topToolShare > 0.3) return 'PRECISION_EDITOR';
+  if (input.daysActive >= 200) return 'DAILY_DRIVER';
+  if (input.totalSessions >= 500) return 'POWER_USER';
+  return 'STEADY_BUILDER';
 }
 
 function emptyStats(): WrappedStats {
@@ -266,6 +255,7 @@ function emptyStats(): WrappedStats {
     daysActive: 0,
     longestStreak: 0,
     mostActiveWeekday: 'Monday',
+    mostActiveWeekdayIdx: 1,
     mostActiveHour: 0,
     firstSessionDate: null,
     lastSessionDate: null,
@@ -273,7 +263,6 @@ function emptyStats(): WrappedStats {
     topProjectSessions: 0,
     totalTokens: 0,
     modelBreakdown: [],
-    persona: 'Newcomer',
-    personaLine: "No Claude Code history found on this machine yet.",
+    personaKey: 'NEWCOMER',
   };
 }

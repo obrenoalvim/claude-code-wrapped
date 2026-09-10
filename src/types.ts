@@ -1,3 +1,5 @@
+import type { PersonaKey } from './i18n/strings';
+
 export interface WrappedStats {
   hasData: boolean;
   generatedAt: string;
@@ -8,6 +10,7 @@ export interface WrappedStats {
   daysActive: number;
   longestStreak: number;
   mostActiveWeekday: string;
+  mostActiveWeekdayIdx: number;
   mostActiveHour: number;
   firstSessionDate: string | null;
   lastSessionDate: string | null;
@@ -15,6 +18,5 @@ export interface WrappedStats {
   topProjectSessions: number;
   totalTokens: number;
   modelBreakdown: Array<{ name: string; count: number }>;
-  persona: string;
-  personaLine: string;
+  personaKey: PersonaKey;
 }

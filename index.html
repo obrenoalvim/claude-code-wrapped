@@ -40,26 +40,32 @@
     <div id="app">
       <header class="topbar">
         <span class="brand">&gt;_ claude-code-wrapped</span>
-        <span class="badge">100% local · nothing uploaded</span>
+        <div class="topbar-right">
+          <span class="badge" id="badgeText">100% local · nothing uploaded</span>
+          <div class="lang-toggle" role="group" id="langToggle">
+            <button type="button" class="lang-btn active" data-locale="en">EN</button>
+            <button type="button" class="lang-btn" data-locale="pt">PT</button>
+          </div>
+        </div>
       </header>
 
       <main class="layout">
         <section class="controls">
-          <h1>Your year with Claude Code,<br />as a poster.</h1>
-          <p class="lede">
+          <h1 id="heroTitle">Your year with Claude Code,<br />as a poster.</h1>
+          <p class="lede" id="lede">
             Scans your local <code>~/.claude/projects</code> session history: sessions, tool calls, streaks, your
             most active hour. Turns it into a shareable image. Nothing is sent anywhere.
           </p>
 
           <div class="orientation-toggle" role="group" aria-label="Poster orientation">
-            <button type="button" class="orient-btn active" data-orientation="portrait">Portrait</button>
-            <button type="button" class="orient-btn" data-orientation="landscape">Landscape</button>
+            <button type="button" class="orient-btn active" data-orientation="portrait" id="portraitBtn">Portrait</button>
+            <button type="button" class="orient-btn" data-orientation="landscape" id="landscapeBtn">Landscape</button>
           </div>
 
           <button id="downloadBtn" class="download-btn" type="button">Download PNG</button>
 
           <div id="loading" class="loading">
-            <span class="spinner"></span> scanning local history…
+            <span class="spinner"></span> <span id="loadingText">scanning local history…</span>
           </div>
           <div id="errorMessage" class="error-message" role="alert"></div>
           <div id="emptyState" class="empty-state">
@@ -74,7 +80,7 @@
         </section>
       </main>
 
-      <footer class="footer">
+      <footer class="footer" id="footerText">
         Fan-made, unofficial. Not affiliated with or endorsed by Anthropic. Reads only local session files on this
         machine. See the README for exactly what's parsed.
       </footer>

@@ -32,16 +32,21 @@ export function shortenToolName(name: string): string {
   return upper.length > 16 ? upper.slice(0, 15) + '…' : upper;
 }
 
-export function formatHour(hour: number): string {
+import type { Locale } from '../i18n/locale';
+
+export function formatHour(hour: number, locale: Locale = 'en'): string {
+  if (locale === 'pt') return `${hour}h`;
   const h = hour % 12 === 0 ? 12 : hour % 12;
   const suffix = hour < 12 ? 'AM' : 'PM';
   return `${h} ${suffix}`;
 }
 
-export function formatDateRange(startIso: string | null, endIso: string | null): string {
+export function formatDateRange(startIso: string | null, endIso: string | null, locale: Locale = 'en'): string {
   if (!startIso || !endIso) return '';
   const start = new Date(startIso);
   const end = new Date(endIso);
-  const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  return `${fmt(start)} to ${fmt(end)}`;
+  const localeTag = locale === 'pt' ? 'pt-BR' : 'en-US';
+  const joiner = locale === 'pt' ? 'a' : 'to';
+  const fmt = (d: Date) => d.toLocaleDateString(localeTag, { month: 'short', year: 'numeric' });
+  return `${fmt(start)} ${joiner} ${fmt(end)}`;
 }
