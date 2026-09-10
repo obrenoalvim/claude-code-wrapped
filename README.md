@@ -1,10 +1,12 @@
 # claude-code-wrapped
 
+🇧🇷 [Leia em português abaixo](#-português)
+
+## About
+
 Turns your local Claude Code session history into a shareable, Spotify-Wrapped-style poster: total sessions, tool-call breakdown, longest streak, peak coding hour, a persona label ("Bash Whisperer", "Night Owl", "Agent Dispatcher"...), plus a PNG you can post.
 
 **100% local.** It reads only the `*.jsonl` transcript files Claude Code already writes to `~/.claude/projects/` on your own machine, aggregates them in a small Vite dev-server middleware, and renders the poster in your browser with Canvas2D. Nothing is uploaded, no account, no network calls for your data. Unplug your network and it still works.
-
-🇧🇷 [Leia em português abaixo](#-português)
 
 ## Run it
 
@@ -31,9 +33,15 @@ Vite + vanilla TypeScript, Canvas2D for rendering (no charting/canvas library), 
 
 Fan-made, unofficial. Not affiliated with or endorsed by Anthropic. "Claude Code" is Anthropic's product; this is just a local stats toy for people who use it a lot.
 
+## License
+
+MIT, see [LICENSE](LICENSE).
+
 ---
 
 ## 🇧🇷 Português
+
+### Sobre
 
 Transforma seu histórico local do Claude Code num poster estilo Spotify Wrapped, pronto pra compartilhar: total de sessões, uso por ferramenta, maior sequência de dias ativos, horário de pico, uma "persona" (Bash Whisperer, Night Owl, Agent Dispatcher...), mais um PNG pra postar.
 
@@ -57,3 +65,7 @@ Só os arquivos de transcript de sessão de primeiro nível por projeto (`~/.cla
 ### Não afiliado
 
 Feito por fã, não-oficial. Sem afiliação ou endosso da Anthropic. "Claude Code" é produto da Anthropic; isso aqui é só um brinquedo de estatística local pra quem usa bastante.
+
+### Licença
+
+MIT, veja [LICENSE](LICENSE).
