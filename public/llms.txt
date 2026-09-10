@@ -5,7 +5,7 @@
 ## Key facts
 
 - Stack: Vite + vanilla TypeScript, Canvas2D rendering, zero runtime dependencies.
-- Data source: local JSONL transcript files Claude Code already writes to `~/.claude/projects/<project>/<session-id>.jsonl`. Top-level session files only — `subagents/` transcripts are excluded to avoid double-counting.
+- Data source: local JSONL transcript files Claude Code already writes to `~/.claude/projects/<project>/<session-id>.jsonl`. Top-level session files only; `subagents/` transcripts are excluded to avoid double-counting.
 - Privacy: no network calls carry user data. All aggregation happens in a Vite dev-server middleware (`vite.config.ts` -> `src/server/scan-transcripts.ts`) exposed at `/api/stats`, consumed by the browser UI.
 - Not affiliated with or endorsed by Anthropic. Fan-made.
 

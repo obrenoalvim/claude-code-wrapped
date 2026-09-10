@@ -43,5 +43,5 @@ export function formatDateRange(startIso: string | null, endIso: string | null):
   const start = new Date(startIso);
   const end = new Date(endIso);
   const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  return `${fmt(start)} — ${fmt(end)}`;
+  return `${fmt(start)} to ${fmt(end)}`;
 }
