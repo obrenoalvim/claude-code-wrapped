@@ -31,7 +31,7 @@ Vite + vanilla TypeScript, Canvas2D for rendering (no charting/canvas library), 
 
 ## Not affiliated
 
-Fan-made, unofficial. Not affiliated with or endorsed by Anthropic. "Claude Code" is Anthropic's product; this is just a local stats toy for people who use it a lot.
+Fan-made, unofficial. Not affiliated with or endorsed by Anthropic. "Claude Code" is Anthropic's product; this is just a local stats toy for people who use it a lot. I built it to see my own numbers. Figured other people would want to see theirs too.
 
 ## License
 
@@ -64,7 +64,7 @@ Só os arquivos de transcript de sessão de primeiro nível por projeto (`~/.cla
 
 ### Não afiliado
 
-Feito por fã, não-oficial. Sem afiliação ou endosso da Anthropic. "Claude Code" é produto da Anthropic; isso aqui é só um brinquedo de estatística local pra quem usa bastante.
+Feito por fã, não-oficial. Sem afiliação ou endosso da Anthropic. "Claude Code" é produto da Anthropic; isso aqui é só um brinquedo de estatística local pra quem usa bastante. Fiz pra ver meus próprios números. Achei que mais gente ia querer ver os deles também.
 
 ### Licença
 
