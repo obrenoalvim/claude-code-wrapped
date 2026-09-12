@@ -57,7 +57,7 @@
             most active hour. Turns it into a shareable image. Nothing is sent anywhere.
           </p>
 
-          <div class="orientation-toggle" role="group" aria-label="Poster orientation">
+          <div class="orientation-toggle" role="group" id="orientationToggle">
             <button type="button" class="orient-btn active" data-orientation="portrait" id="portraitBtn">Portrait</button>
             <button type="button" class="orient-btn" data-orientation="landscape" id="landscapeBtn">Landscape</button>
           </div>
@@ -72,11 +72,11 @@
             No Claude Code history found on this machine yet. Use Claude Code a bit, then reload this page.
           </div>
 
-          <dl id="statList" class="stat-list" aria-hidden="true"></dl>
+          <dl id="statList" class="stat-list"></dl>
         </section>
 
         <section class="canvas-wrap">
-          <canvas id="canvas" aria-label="Claude Code Wrapped poster"></canvas>
+          <canvas id="canvas" role="img" aria-label="Claude Code Wrapped poster"></canvas>
         </section>
       </main>
 

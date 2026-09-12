@@ -21,6 +21,7 @@ export interface Dict {
   statPeakHour: string;
   daysSuffix: string;
   langToggleAria: string;
+  orientationToggleAria: string;
   posterYouAreThe: string;
   posterStatSessions: string;
   posterStatMessages: string;
@@ -59,6 +60,7 @@ export const STRINGS: Record<Locale, Dict> = {
     statPeakHour: 'Peak hour',
     daysSuffix: 'days',
     langToggleAria: 'Language',
+    orientationToggleAria: 'Poster orientation',
     posterYouAreThe: 'YOU ARE THE',
     posterStatSessions: 'SESSIONS',
     posterStatMessages: 'MESSAGES',
@@ -95,6 +97,7 @@ export const STRINGS: Record<Locale, Dict> = {
     statPeakHour: 'Horário de pico',
     daysSuffix: 'dias',
     langToggleAria: 'Idioma',
+    orientationToggleAria: 'Orientação do poster',
     posterYouAreThe: 'VOCÊ É',
     posterStatSessions: 'SESSÕES',
     posterStatMessages: 'MENSAGENS',

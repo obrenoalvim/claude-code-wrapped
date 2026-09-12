@@ -20,6 +20,7 @@ const loadingText = document.getElementById('loadingText') as HTMLSpanElement;
 const emptyState = document.getElementById('emptyState') as HTMLDivElement;
 const footerText = document.getElementById('footerText') as HTMLElement;
 const langToggle = document.getElementById('langToggle') as HTMLDivElement;
+const orientationToggle = document.getElementById('orientationToggle') as HTMLDivElement;
 
 function renderStatList(data: WrappedStats) {
   const locale = getLocale();
@@ -47,6 +48,8 @@ function applyStaticText() {
   loadingText.textContent = t('loadingText');
   emptyState.textContent = t('emptyState');
   footerText.textContent = t('footerDisclaimer');
+  langToggle.setAttribute('aria-label', t('langToggleAria'));
+  orientationToggle.setAttribute('aria-label', t('orientationToggleAria'));
   langToggle.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.locale === locale);
   });

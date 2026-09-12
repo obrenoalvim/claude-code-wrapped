@@ -128,8 +128,8 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
         if (!Number.isNaN(t)) {
           if (firstTs === null || t < firstTs) firstTs = t;
           if (lastTs === null || t > lastTs) lastTs = t;
-          weekdayCounts[d.getUTCDay()]++;
-          hourCounts[d.getUTCHours()]++;
+          weekdayCounts[d.getDay()]++;
+          hourCounts[d.getHours()]++;
           activeDates.add(obj.timestamp.slice(0, 10));
         }
       }
