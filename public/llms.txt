@@ -18,5 +18,6 @@ npm run dev
 
 ## Docs
 
-- [README](https://github.com/obrenoalvim/claude-code-wrapped/blob/master/README.md): full usage, what's read, stack details, PT-BR translation.
+- [README](https://github.com/obrenoalvim/claude-code-wrapped/blob/master/README.md): full usage, what's read, stack details.
+- [README (PT-BR)](https://github.com/obrenoalvim/claude-code-wrapped/blob/master/README.pt.md): Portuguese translation.
 - [LICENSE](https://github.com/obrenoalvim/claude-code-wrapped/blob/master/LICENSE): MIT.

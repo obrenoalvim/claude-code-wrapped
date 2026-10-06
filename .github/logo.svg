@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="claude-code-wrapped logo">
+<title>claude-code-wrapped</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1e29"/><stop offset="1" stop-color="#0b0c11"/></linearGradient>
+<radialGradient id="gl" cx=".28" cy=".22" r=".8"><stop offset="0" stop-color="#FF6B8A" stop-opacity=".30"/><stop offset="1" stop-color="#FF6B8A" stop-opacity="0"/></radialGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="112" y1="96" x2="400" y2="416"><stop offset="0" stop-color="#FFC48A"/><stop offset="1" stop-color="#FF6B8A"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect width="512" height="512" rx="112" fill="url(#gl)"/>
+<rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="6"/>
+<path d="M198 112C166 112 154 130 154 156V210C154 236 142 248 114 256C142 264 154 276 154 302V356C154 382 166 400 198 400" fill="none" stroke="url(#g)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M314 112C346 112 358 130 358 156V210C358 236 370 248 398 256C370 264 358 276 358 302V356C358 382 346 400 314 400" fill="none" stroke="url(#g)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><rect x="212" y="258" width="28" height="78" rx="9" fill="url(#g)" fill-opacity="0.75"/><rect x="248" y="204" width="28" height="132" rx="9" fill="url(#g)"/><rect x="284" y="236" width="28" height="100" rx="9" fill="url(#g)" fill-opacity="0.9"/>
+</svg>
