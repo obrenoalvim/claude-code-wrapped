@@ -162,7 +162,7 @@ function drawToolBars(
     ctx.font = `500 22px ${FONT.MONO}`;
     ctx.fillStyle = COLOR.CREAM;
     ctx.textAlign = 'left';
-    ctx.fillText(label, x, ty + 16);
+    ctx.fillText(label, x, ty + 16, labelWidth - 12);
 
     const barWidth = Math.max(6, (tool.count / max) * barMaxWidth);
     const barGrad = ctx.createLinearGradient(x + labelWidth, 0, x + labelWidth + barWidth, 0);
@@ -203,7 +203,7 @@ function drawFooter(
   ctx.fillStyle = COLOR.CREAM_DIM;
   const project = data.topProject ? `${t('posterMostBuiltIn')} ${data.topProject.toUpperCase()}` : '';
   const peak = `${t('posterPeakHourLabel')} ${formatHour(data.mostActiveHour, locale)} · ${weekdayPlural(data.mostActiveWeekdayIdx, locale)}`;
-  ctx.fillText(project ? `${project} · ${peak}` : peak, x, y);
+  ctx.fillText(project ? `${project} · ${peak}` : peak, x, y, ctx.canvas.width - x * 2);
 
   ctx.font = `400 18px ${FONT.MONO}`;
   ctx.fillStyle = COLOR.CREAM_DIM;

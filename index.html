@@ -58,11 +58,11 @@
           </p>
 
           <div class="orientation-toggle" role="group" id="orientationToggle">
-            <button type="button" class="orient-btn active" data-orientation="portrait" id="portraitBtn">Portrait</button>
-            <button type="button" class="orient-btn" data-orientation="landscape" id="landscapeBtn">Landscape</button>
+            <button type="button" class="orient-btn active" data-orientation="portrait" id="portraitBtn" aria-pressed="true">Portrait</button>
+            <button type="button" class="orient-btn" data-orientation="landscape" id="landscapeBtn" aria-pressed="false">Landscape</button>
           </div>
 
-          <button id="downloadBtn" class="download-btn" type="button">Download PNG</button>
+          <button id="downloadBtn" class="download-btn" type="button" disabled>Download PNG</button>
 
           <div id="loading" class="loading">
             <span class="spinner"></span> <span id="loadingText">scanning local history…</span>
