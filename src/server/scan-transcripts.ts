@@ -18,6 +18,7 @@ interface TranscriptLine {
   timestamp?: string;
   sessionId?: string;
   cwd?: string;
+  uuid?: string;
   message?: {
     id?: string;
     role?: string;
@@ -89,6 +90,8 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
   // and the same usage, so each reply is counted once.
   const tokensByReply = new Map<string, number>();
   const toolCounts = new Map<string, number>();
+  const seenToolUses = new Set<string>();
+  const seenUserLines = new Set<string>();
   const modelCounts = new Map<string, number>();
   const weekdayCounts = new Array(7).fill(0);
   const hourCounts = new Array(24).fill(0);
@@ -133,7 +136,10 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
       if ((obj.type !== 'user' && obj.type !== 'assistant') || !obj.message) continue;
 
       const replyId = obj.type === 'assistant' ? (obj.message.id ?? `${file}:${totalMessages}`) : null;
-      const isNewMessage = replyId ? !tokensByReply.has(replyId) : !isToolResult(obj.message.content);
+      const isNewMessage = replyId
+        ? !tokensByReply.has(replyId)
+        : !isToolResult(obj.message.content) && !(obj.uuid && seenUserLines.has(obj.uuid));
+      if (!replyId && obj.uuid) seenUserLines.add(obj.uuid);
       if (isNewMessage) totalMessages++;
 
       if (obj.timestamp) {
@@ -161,8 +167,11 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
       if (modelName && isNewMessage) modelCounts.set(modelName, (modelCounts.get(modelName) ?? 0) + 1);
 
       if (obj.type === 'assistant' && Array.isArray(obj.message.content)) {
-        for (const block of obj.message.content as Array<{ type?: string; name?: string }>) {
+        for (const block of obj.message.content as Array<{ type?: string; id?: string; name?: string }>) {
           if (block && block.type === 'tool_use' && block.name) {
+            const toolKey = `${replyId}:${block.id ?? block.name}`;
+            if (seenToolUses.has(toolKey)) continue;
+            seenToolUses.add(toolKey);
             totalToolCalls++;
             toolCounts.set(block.name, (toolCounts.get(block.name) ?? 0) + 1);
           }
