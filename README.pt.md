@@ -16,6 +16,8 @@ Sessões, uso de ferramentas, maior sequência, horário de pico e uma persona, 
 
 [O que você recebe](#o-que-você-recebe) · [Início rápido](#início-rápido) · [Privacidade](#privacidade) · [Stack](#stack) · [Perguntas frequentes](#perguntas-frequentes)
 
+<img src=".github/social-preview.png" alt="claude-code-wrapped: Your Claude Code history as a poster." width="860">
+
 </div>
 
 ---

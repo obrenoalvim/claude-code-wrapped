@@ -16,6 +16,8 @@ Sessions, tool calls, longest streak, peak coding hour and a persona label, buil
 
 [What you get](#what-you-get) · [Quick start](#quick-start) · [Privacy](#privacy) · [Stack](#stack) · [FAQ](#faq)
 
+<img src=".github/social-preview.png" alt="claude-code-wrapped: Your Claude Code history as a poster." width="860">
+
 </div>
 
 ---
