@@ -18,7 +18,9 @@ interface TranscriptLine {
   timestamp?: string;
   sessionId?: string;
   cwd?: string;
+  uuid?: string;
   message?: {
+    id?: string;
     role?: string;
     model?: string;
     usage?: RawUsage;
@@ -32,7 +34,16 @@ function normalizeModel(model?: string): string | null {
   if (m.includes('opus')) return 'Opus';
   if (m.includes('sonnet')) return 'Sonnet';
   if (m.includes('haiku')) return 'Haiku';
+  if (m.includes('fable')) return 'Fable';
   return 'Other';
+}
+
+function isToolResult(content: unknown): boolean {
+  return Array.isArray(content) && content.some((block) => block?.type === 'tool_result');
+}
+
+function localDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 async function findTranscriptFiles(projectsDir: string): Promise<string[]> {
@@ -70,13 +81,17 @@ async function findTranscriptFiles(projectsDir: string): Promise<string[]> {
 }
 
 export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
-  const projectsDir = path.join(os.homedir(), '.claude', 'projects');
+  const projectsDir = path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude'), 'projects');
   const files = await findTranscriptFiles(projectsDir);
 
   let totalMessages = 0;
   let totalToolCalls = 0;
-  let totalTokens = 0;
+  // Claude Code writes one line per content block, all with the same message id
+  // and the same usage, so each reply is counted once.
+  const tokensByReply = new Map<string, number>();
   const toolCounts = new Map<string, number>();
+  const seenToolUses = new Set<string>();
+  const seenUserLines = new Set<string>();
   const modelCounts = new Map<string, number>();
   const weekdayCounts = new Array(7).fill(0);
   const hourCounts = new Array(24).fill(0);
@@ -120,7 +135,12 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
 
       if ((obj.type !== 'user' && obj.type !== 'assistant') || !obj.message) continue;
 
-      totalMessages++;
+      const replyId = obj.type === 'assistant' ? (obj.message.id ?? `${file}:${totalMessages}`) : null;
+      const isNewMessage = replyId
+        ? !tokensByReply.has(replyId)
+        : !isToolResult(obj.message.content) && !(obj.uuid && seenUserLines.has(obj.uuid));
+      if (!replyId && obj.uuid) seenUserLines.add(obj.uuid);
+      if (isNewMessage) totalMessages++;
 
       if (obj.timestamp) {
         const d = new Date(obj.timestamp);
@@ -128,24 +148,30 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
         if (!Number.isNaN(t)) {
           if (firstTs === null || t < firstTs) firstTs = t;
           if (lastTs === null || t > lastTs) lastTs = t;
-          weekdayCounts[d.getDay()]++;
-          hourCounts[d.getHours()]++;
-          activeDates.add(obj.timestamp.slice(0, 10));
+          if (isNewMessage) {
+            weekdayCounts[d.getDay()]++;
+            hourCounts[d.getHours()]++;
+          }
+          activeDates.add(localDate(d));
         }
       }
 
-      if (obj.type === 'assistant' && obj.message.usage) {
+      if (replyId) {
         // Only output tokens: input/cache figures are dominated by repeated context
         // re-reads per turn and would make this stat meaninglessly huge.
-        totalTokens += obj.message.usage.output_tokens ?? 0;
+        const tokens = obj.message.usage?.output_tokens ?? 0;
+        tokensByReply.set(replyId, Math.max(tokensByReply.get(replyId) ?? 0, tokens));
       }
 
       const modelName = normalizeModel(obj.message.model);
-      if (modelName) modelCounts.set(modelName, (modelCounts.get(modelName) ?? 0) + 1);
+      if (modelName && isNewMessage) modelCounts.set(modelName, (modelCounts.get(modelName) ?? 0) + 1);
 
       if (obj.type === 'assistant' && Array.isArray(obj.message.content)) {
-        for (const block of obj.message.content as Array<{ type?: string; name?: string }>) {
+        for (const block of obj.message.content as Array<{ type?: string; id?: string; name?: string }>) {
           if (block && block.type === 'tool_use' && block.name) {
+            const toolKey = `${replyId}:${block.id ?? block.name}`;
+            if (seenToolUses.has(toolKey)) continue;
+            seenToolUses.add(toolKey);
             totalToolCalls++;
             toolCounts.set(block.name, (toolCounts.get(block.name) ?? 0) + 1);
           }
@@ -219,7 +245,7 @@ export async function scanClaudeCodeHistory(): Promise<WrappedStats> {
     lastSessionDate: lastTs ? new Date(lastTs).toISOString() : null,
     topProject,
     topProjectSessions,
-    totalTokens,
+    totalTokens: [...tokensByReply.values()].reduce((sum, tokens) => sum + tokens, 0),
     modelBreakdown,
     personaKey,
   };

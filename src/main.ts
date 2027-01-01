@@ -18,6 +18,7 @@ const portraitBtn = document.getElementById('portraitBtn') as HTMLButtonElement;
 const landscapeBtn = document.getElementById('landscapeBtn') as HTMLButtonElement;
 const loadingText = document.getElementById('loadingText') as HTMLSpanElement;
 const emptyState = document.getElementById('emptyState') as HTMLDivElement;
+const errorMessage = document.getElementById('errorMessage') as HTMLDivElement;
 const footerText = document.getElementById('footerText') as HTMLElement;
 const langToggle = document.getElementById('langToggle') as HTMLDivElement;
 const orientationToggle = document.getElementById('orientationToggle') as HTMLDivElement;
@@ -47,11 +48,14 @@ function applyStaticText() {
   landscapeBtn.textContent = t('landscape');
   loadingText.textContent = t('loadingText');
   emptyState.textContent = t('emptyState');
+  errorMessage.textContent = t('loadError');
   footerText.textContent = t('footerDisclaimer');
   langToggle.setAttribute('aria-label', t('langToggleAria'));
   orientationToggle.setAttribute('aria-label', t('orientationToggleAria'));
   langToggle.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.locale === locale);
+    const active = btn.dataset.locale === locale;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
 }
 
@@ -93,8 +97,9 @@ async function init() {
     await waitForFonts();
     renderStatList(data);
     render();
-  } catch (err) {
-    showError(err instanceof Error ? err.message : t('loadError'));
+    downloadBtn.disabled = false;
+  } catch {
+    showError(t('loadError'));
   } finally {
     showLoading(false);
   }
@@ -102,8 +107,12 @@ async function init() {
 
 document.querySelectorAll<HTMLButtonElement>('.orient-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.orient-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll<HTMLButtonElement>('.orient-btn').forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     currentOrientation = btn.dataset.orientation as Orientation;
     render();
   });
